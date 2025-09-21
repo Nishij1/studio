@@ -3,7 +3,7 @@ import {
   getAuth,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
 } from "firebase/auth";
 import { cookies } from "next/headers";
 import { getFirebaseApp } from "@/lib/firebase/client";
@@ -36,9 +36,9 @@ export async function googleLogin(): Promise<string | null> {
     try {
         const auth = getAuth(getFirebaseApp());
         const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
-        const idToken = await result.user.getIdToken();
-        await createSessionCookie(idToken);
+        await signInWithRedirect(auth, provider);
+        // After redirect, the result is handled on page load, not here.
+        // We will need to check for the result in the AuthProvider.
         return null;
     } catch (error: any) {
         return error.message;
