@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useTransition, useEffect } from "react";
-import { revalidatePath } from "next/cache";
 import {
   Table,
   TableHeader,
@@ -18,7 +17,7 @@ import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
-import { getSuggestions } from "./actions";
+import { getSuggestions, handleDownload as handleDownloadAction } from "./file-actions";
 
 export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const [isPending, startTransition] = useTransition();
@@ -29,19 +28,19 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
 
   const handleDownload = async (id: string) => {
     startTransition(async () => {
-      const { incrementDownloadCount } = await import('@/lib/files');
-      await incrementDownloadCount(id);
-      revalidatePath("/files");
-      revalidatePath("/analytics");
+      await handleDownloadAction(id);
     });
   };
 
   useEffect(() => {
     startSearchTransition(async () => {
-      const suggestedNames = await getSuggestions(debouncedSearchQuery, initialFiles.map(f => f.name));
+      const allFileNames = initialFiles.map(f => f.name);
+      const suggestedNames = await getSuggestions(debouncedSearchQuery, allFileNames);
+      
       const filteredFiles = initialFiles
           .filter(file => suggestedNames.includes(file.name))
           .sort((a, b) => suggestedNames.indexOf(a.name) - suggestedNames.indexOf(b.name));
+
       setDisplayedFiles(filteredFiles);
     });
   }, [debouncedSearchQuery, initialFiles]);
