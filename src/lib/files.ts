@@ -42,6 +42,8 @@ let files: ManagedFile[] = [
 export async function getFiles(): Promise<ManagedFile[]> {
   const user = await getCurrentUser();
   if (!user) {
+    // Before login was implemented, this would return all files for the dummy user.
+    // Now, it should return an empty array if there's no user.
     return [];
   }
   const userFiles = files.filter(file => file.userId === user.uid);

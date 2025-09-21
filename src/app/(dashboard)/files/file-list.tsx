@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useTransition, useEffect } from "react";
+import { revalidatePath } from "next/cache";
 import {
   Table,
   TableHeader,
@@ -15,9 +16,9 @@ import { DownloadCloud, Search, Loader2 } from "lucide-react";
 import type { ManagedFile } from "@/lib/types";
 import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
-import { handleDownload, getSuggestions } from "./actions";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
+import { getSuggestions } from "./actions";
 
 export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const [isPending, startTransition] = useTransition();
@@ -26,21 +27,24 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [displayedFiles, setDisplayedFiles] = useState(initialFiles);
 
+  const handleDownload = async (id: string) => {
+    startTransition(async () => {
+      const { incrementDownloadCount } = await import('@/lib/files');
+      await incrementDownloadCount(id);
+      revalidatePath("/files");
+      revalidatePath("/analytics");
+    });
+  };
+
   useEffect(() => {
     startSearchTransition(async () => {
-      const suggestedNames = await getSuggestions(debouncedSearchQuery);
+      const suggestedNames = await getSuggestions(debouncedSearchQuery, initialFiles.map(f => f.name));
       const filteredFiles = initialFiles
           .filter(file => suggestedNames.includes(file.name))
           .sort((a, b) => suggestedNames.indexOf(a.name) - suggestedNames.indexOf(b.name));
       setDisplayedFiles(filteredFiles);
     });
   }, [debouncedSearchQuery, initialFiles]);
-
-  const onDownload = (id: string) => {
-    startTransition(() => {
-      handleDownload(id);
-    });
-  };
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -99,7 +103,7 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => onDownload(file.id)}
+                      onClick={() => handleDownload(file.id)}
                       disabled={isPending}
                       aria-label={`Download ${file.name}`}
                     >
