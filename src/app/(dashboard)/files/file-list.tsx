@@ -17,7 +17,8 @@ import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
-import { getSuggestions, handleDownload as handleDownloadAction } from "./file-actions";
+import { handleDownload } from "./file-actions";
+import { fileSearchSuggestions } from "@/ai/flows/file-search-suggestions";
 
 export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const [isPending, startTransition] = useTransition();
@@ -26,22 +27,55 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [displayedFiles, setDisplayedFiles] = useState(initialFiles);
 
-  const handleDownload = async (id: string) => {
+  const handleDownloadClick = async (id: string) => {
     startTransition(async () => {
-      await handleDownloadAction(id);
+      await handleDownload(id);
     });
   };
 
   useEffect(() => {
-    startSearchTransition(async () => {
-      const allFileNames = initialFiles.map(f => f.name);
-      const suggestedNames = await getSuggestions(debouncedSearchQuery, allFileNames);
-      
-      const filteredFiles = initialFiles
-          .filter(file => suggestedNames.includes(file.name))
-          .sort((a, b) => suggestedNames.indexOf(a.name) - suggestedNames.indexOf(b.name));
+    const allFileNames = initialFiles.map(f => f.name);
 
-      setDisplayedFiles(filteredFiles);
+    if (debouncedSearchQuery === "") {
+        // When search is cleared, show all initial files sorted alphabetically
+        setDisplayedFiles([...initialFiles].sort((a, b) => a.name.localeCompare(b.name)));
+        return;
+    }
+    
+    async function getSuggestions(query: string, fileNames: string[]): Promise<string[]> {
+        'use server';
+        if (!query) {
+            // Return all files, but sorted alphabetically for consistency
+            return fileNames.sort();
+        }
+        
+        try {
+            const suggestions = await fileSearchSuggestions({
+                query: query,
+                fileNames: fileNames,
+            });
+            return suggestions.results;
+        } catch (error) {
+            console.error("Error fetching AI suggestions:", error);
+            // Fallback to simple string matching
+            return fileNames.filter(name => name.toLowerCase().includes(query.toLowerCase()));
+        }
+    }
+
+
+    startSearchTransition(async () => {
+        try {
+            const suggestedNames = await getSuggestions(debouncedSearchQuery, allFileNames);
+            const filteredFiles = initialFiles
+                .filter(file => suggestedNames.includes(file.name))
+                .sort((a, b) => suggestedNames.indexOf(a.name) - suggestedNames.indexOf(b.name));
+            setDisplayedFiles(filteredFiles);
+        } catch (error) {
+            console.error("Error fetching suggestions, falling back to local search:", error);
+            // Fallback to simple string matching if AI search fails
+            const filtered = initialFiles.filter(file => file.name.toLowerCase().includes(debouncedSearchQuery.toLowerCase()));
+            setDisplayedFiles(filtered);
+        }
     });
   }, [debouncedSearchQuery, initialFiles]);
 
@@ -102,7 +136,7 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={() => handleDownload(file.id)}
+                      onClick={() => handleDownloadClick(file.id)}
                       disabled={isPending}
                       aria-label={`Download ${file.name}`}
                     >

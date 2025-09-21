@@ -116,9 +116,3 @@ function compress(originalSize: number): number {
   const compressionRatio = Math.random() * 0.5 + 0.2;
   return Math.floor(originalSize * compressionRatio);
 }
-
-// Placeholder for decompression logic
-export function decompress(compressedSize: number, originalSize: number): number {
-  // In a real scenario, this would return the decompressed data stream
-  return originalSize;
-}
