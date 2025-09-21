@@ -17,8 +17,8 @@ import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
-import { handleDownload } from "./file-actions";
-import { fileSearchSuggestions } from "@/ai/flows/file-search-suggestions";
+import { handleDownload, getFileSuggestions } from "./actions";
+
 
 export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
   const [isPending, startTransition] = useTransition();
@@ -41,31 +41,10 @@ export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
         setDisplayedFiles([...initialFiles].sort((a, b) => a.name.localeCompare(b.name)));
         return;
     }
-    
-    async function getSuggestions(query: string, fileNames: string[]): Promise<string[]> {
-        'use server';
-        if (!query) {
-            // Return all files, but sorted alphabetically for consistency
-            return fileNames.sort();
-        }
-        
-        try {
-            const suggestions = await fileSearchSuggestions({
-                query: query,
-                fileNames: fileNames,
-            });
-            return suggestions.results;
-        } catch (error) {
-            console.error("Error fetching AI suggestions:", error);
-            // Fallback to simple string matching
-            return fileNames.filter(name => name.toLowerCase().includes(query.toLowerCase()));
-        }
-    }
-
 
     startSearchTransition(async () => {
         try {
-            const suggestedNames = await getSuggestions(debouncedSearchQuery, allFileNames);
+            const suggestedNames = await getFileSuggestions(debouncedSearchQuery, allFileNames);
             const filteredFiles = initialFiles
                 .filter(file => suggestedNames.includes(file.name))
                 .sort((a, b) => suggestedNames.indexOf(a.name) - suggestedNames.indexOf(b.name));
