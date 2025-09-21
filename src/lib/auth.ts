@@ -1,7 +1,7 @@
 import 'server-only';
 import { getAuth } from 'firebase-admin/auth';
 import { cookies } from 'next/headers';
-import { getFirebaseAdminApp } from './firebase';
+import { getFirebaseAdminApp } from './firebase/server';
 
 export type User = {
     uid: string;

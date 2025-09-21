@@ -6,7 +6,7 @@ import {
   signInWithPopup,
 } from "firebase/auth";
 import { cookies } from "next/headers";
-import { getFirebaseApp } from "@/lib/firebase";
+import { getFirebaseApp } from "@/lib/firebase/client";
 
 const FIREBASE_SESSION_COOKIE = "__session";
 

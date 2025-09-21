@@ -17,8 +17,7 @@ import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { Badge } from "@/components/ui/badge";
-import { handleDownload } from "./actions";
-import { getFileSuggestions } from "./ai-actions";
+import { handleDownload, getFileSuggestions } from "./actions";
 
 
 export function FileList({ initialFiles }: { initialFiles: ManagedFile[] }) {
