@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { getFiles, formatBytes } from "@/lib/files";
+import { getFiles } from "@/lib/files";
+import { formatBytes } from "@/lib/utils";
 import { AnalyticsChart } from "./analytics-chart";
 import { File, HardDrive, ArrowDownUp, Download } from "lucide-react";
 

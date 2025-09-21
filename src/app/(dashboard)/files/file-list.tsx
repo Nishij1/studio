@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { DownloadCloud, Search, Loader2 } from "lucide-react";
 import type { ManagedFile } from "@/lib/types";
-import { formatBytes } from "@/lib/files";
+import { formatBytes } from "@/lib/utils";
 import { FileIcon } from "@/components/file-icon";
 import { handleDownload, getSuggestions } from "./actions";
 import { useDebounce } from "@/hooks/use-debounce";

@@ -3,7 +3,7 @@
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart"
 import type { ManagedFile } from "@/lib/types"
-import { formatBytes } from "@/lib/files"
+import { formatBytes } from "@/lib/utils"
 import type { ChartConfig } from "@/components/ui/chart"
 
 const chartConfig = {
