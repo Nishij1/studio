@@ -1,5 +1,11 @@
+import { getCurrentUser } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 
-export default function Home() {
-  redirect('/files');
+export default async function Home() {
+  const user = await getCurrentUser();
+  if (user) {
+    redirect('/files');
+  } else {
+    redirect('/login');
+  }
 }

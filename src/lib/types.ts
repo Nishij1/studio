@@ -8,4 +8,5 @@ export type ManagedFile = {
   compressedSize: number; // in bytes
   createdAt: Date;
   downloadCount: number;
+  userId: string;
 };

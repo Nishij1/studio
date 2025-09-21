@@ -1,4 +1,5 @@
 import type { ManagedFile, FileType } from './types';
+import { getCurrentUser } from './auth';
 
 // In-memory store for files. In a real app, this would be a database.
 let files: ManagedFile[] = [
@@ -10,6 +11,7 @@ let files: ManagedFile[] = [
     compressedSize: 1048576, // 1MB
     createdAt: new Date('2023-10-26T10:00:00Z'),
     downloadCount: 15,
+    userId: 'dummy-user-id',
   },
   {
     id: '2',
@@ -19,6 +21,7 @@ let files: ManagedFile[] = [
     compressedSize: 943718, // ~0.9MB
     createdAt: new Date('2023-11-15T14:30:00Z'),
     downloadCount: 8,
+    userId: 'dummy-user-id',
   },
   {
     id: '3',
@@ -28,24 +31,7 @@ let files: ManagedFile[] = [
     compressedSize: 15728640, // 15MB
     createdAt: new Date('2023-12-01T09:00:00Z'),
     downloadCount: 42,
-  },
-  {
-    id: '4',
-    name: 'Team_Meeting_Recording.mp4',
-    type: 'video',
-    originalSize: 262144000, // 250MB
-    compressedSize: 78643200, // 75MB
-    createdAt: new Date('2024-01-05T16:45:00Z'),
-    downloadCount: 5,
-  },
-  {
-    id: '5',
-    name: 'archived_designs.zip',
-    type: 'other',
-    originalSize: 104857600, // 100MB
-    compressedSize: 41943040, // 40MB
-    createdAt: new Date('2024-01-10T11:20:00Z'),
-    downloadCount: 2,
+    userId: 'dummy-user-id',
   },
 ];
 
@@ -53,16 +39,31 @@ let files: ManagedFile[] = [
 // For this example, they manipulate the in-memory `files` array.
 
 export async function getFiles(): Promise<ManagedFile[]> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return [];
+  }
+  const userFiles = files.filter(file => file.userId === user.uid);
   // Sort by creation date, newest first
-  return [...files].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  return [...userFiles].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 export async function getFileById(id: string): Promise<ManagedFile | undefined> {
-  return files.find(file => file.id === id);
+    const user = await getCurrentUser();
+    if (!user) {
+        return undefined;
+    }
+    const file = files.find(file => file.id === id && file.userId === user.uid);
+    return file;
 }
 
 // Simulates compressing and adding a file
 export async function addFile(file: { name: string; size: number }): Promise<ManagedFile> {
+  const user = await getCurrentUser();
+  if (!user) {
+      throw new Error("User not authenticated");
+  }
+
   const fileType = getFileType(file.name);
   const compressedSize = compress(file.size);
   
@@ -74,6 +75,7 @@ export async function addFile(file: { name: string; size: number }): Promise<Man
     compressedSize: compressedSize,
     createdAt: new Date(),
     downloadCount: 0,
+    userId: user.uid,
   };
   
   files.unshift(newFile); // Add to the beginning of the array
@@ -82,7 +84,11 @@ export async function addFile(file: { name: string; size: number }): Promise<Man
 
 // Simulates incrementing a download count
 export async function incrementDownloadCount(id: string): Promise<ManagedFile | undefined> {
-  const fileIndex = files.findIndex(file => file.id === id);
+    const user = await getCurrentUser();
+    if (!user) {
+        return undefined;
+    }
+  const fileIndex = files.findIndex(file => file.id === id && file.userId === user.uid);
   if (fileIndex !== -1) {
     files[fileIndex].downloadCount += 1;
     return files[fileIndex];

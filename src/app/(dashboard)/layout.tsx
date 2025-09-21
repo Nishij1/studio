@@ -10,6 +10,9 @@ import {
 import { Logo } from '@/components/logo';
 import { DashboardNav } from '@/components/dashboard-nav';
 import { Toaster } from '@/components/ui/toaster';
+import { AuthProvider } from '../auth/auth-context';
+import { AuthGuard } from '../auth/auth-guard';
+import { UserMenu } from '@/components/user-menu';
 
 export default function DashboardLayout({
   children,
@@ -17,26 +20,31 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <SidebarProvider>
-      <Sidebar>
-        <SidebarHeader>
-          <Logo />
-        </SidebarHeader>
-        <SidebarContent>
-          <DashboardNav />
-        </SidebarContent>
-      </Sidebar>
-      <SidebarInset>
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 sticky top-0 z-30 md:px-6">
-          <SidebarTrigger className="md:hidden" />
-          <div className="flex-1">
-             {/* Can add header content here, e.g. breadcrumbs or page title */}
-          </div>
-        </header>
-        <main className="flex-1 p-4 md:p-6">
-          {children}
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <AuthProvider>
+      <AuthGuard>
+        <SidebarProvider>
+          <Sidebar>
+            <SidebarHeader>
+              <Logo />
+            </SidebarHeader>
+            <SidebarContent>
+              <DashboardNav />
+            </SidebarContent>
+          </Sidebar>
+          <SidebarInset>
+            <header className="flex h-14 items-center gap-4 border-b bg-card px-4 sticky top-0 z-30 md:px-6">
+              <SidebarTrigger className="md:hidden" />
+              <div className="flex-1">
+                {/* Can add header content here, e.g. breadcrumbs or page title */}
+              </div>
+              <UserMenu />
+            </header>
+            <main className="flex-1 p-4 md:p-6">
+              {children}
+            </main>
+          </SidebarInset>
+        </SidebarProvider>
+      </AuthGuard>
+    </AuthProvider>
   );
 }
