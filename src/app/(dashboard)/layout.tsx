@@ -13,6 +13,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { AuthProvider } from '../auth/auth-context';
 import { AuthGuard } from '../auth/auth-guard';
 import { UserMenu } from '@/components/user-menu';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function DashboardLayout({
   children,
@@ -37,6 +38,7 @@ export default function DashboardLayout({
               <div className="flex-1">
                 {/* Can add header content here, e.g. breadcrumbs or page title */}
               </div>
+              <ThemeToggle />
               <UserMenu />
             </header>
             <main className="flex-1 p-4 md:p-6">
